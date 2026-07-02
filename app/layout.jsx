@@ -52,9 +52,18 @@ const structuredData = {
   ],
 };
 
+export const viewport = {
+  themeColor: "#0f1117",
+};
+
 export const metadata = {
   metadataBase: new URL(SITE_URL),
   alternates: { canonical: "/" },
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [{ url: "/icon-192.png", sizes: "192x192", type: "image/png" }],
+    apple: "/apple-touch-icon.png",
+  },
   title: "InvoiceSnap — Free Invoice Generator (No Signup, Instant PDF)",
   description:
     "Create a professional invoice in 60 seconds. No signup, no email required. Add your items, download as PDF, get paid faster. Free invoice maker for freelancers and small businesses.",
