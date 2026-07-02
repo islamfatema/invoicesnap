@@ -15,6 +15,23 @@ const CURRENCIES = [
 
 const emptyItem = () => ({ desc: "", qty: 1, rate: 0 });
 
+const PAYPAL_EMAIL = process.env.NEXT_PUBLIC_PAYPAL_EMAIL || "islamfatema04@gmail.com";
+
+function payPalUnlockUrl() {
+  const site = window.location.origin;
+  const params = new URLSearchParams({
+    cmd: "_xclick",
+    business: PAYPAL_EMAIL,
+    item_name: "InvoiceSnap Pro — Lifetime Unlock",
+    amount: "9.00",
+    currency_code: "USD",
+    no_shipping: "1",
+    return: `${site}/paypal-thanks`,
+    cancel_return: `${site}/?checkout=cancelled`,
+  });
+  return `https://www.paypal.com/cgi-bin/webscr?${params.toString()}`;
+}
+
 function todayISO() {
   return new Date().toISOString().slice(0, 10);
 }
@@ -64,7 +81,9 @@ export default function Home() {
     }
 
     const lic = JSON.parse(localStorage.getItem("invoicesnap_license") || "null");
-    if (lic?.sessionId && lic?.token) {
+    if (lic?.provider === "paypal") {
+      setLicensed(true);
+    } else if (lic?.sessionId && lic?.token) {
       fetch("/api/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -254,9 +273,20 @@ export default function Home() {
                 One-time payment. No subscription. Unlocks clean, watermark-free PDFs on this
                 device forever.
               </p>
-              <button className="btn" onClick={buyUnlock} disabled={checkoutBusy}>
-                {checkoutBusy ? "Opening checkout…" : "🔓 Unlock Pro — one-time payment"}
-              </button>
+              <div className="actions" style={{ marginTop: 0 }}>
+                <button className="btn" onClick={buyUnlock} disabled={checkoutBusy}>
+                  {checkoutBusy ? "Opening checkout…" : "🔓 Unlock with card"}
+                </button>
+                <button
+                  className="btn"
+                  style={{ background: "#ffc439", color: "#111" }}
+                  onClick={() => {
+                    window.location.href = payPalUnlockUrl();
+                  }}
+                >
+                  Pay with <strong>PayPal</strong>
+                </button>
+              </div>
               {checkoutError ? <div className="error-msg">{checkoutError}</div> : null}
             </div>
           ) : null}
